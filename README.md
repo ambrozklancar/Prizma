@@ -8,6 +8,21 @@ English and Slovenian.
 
 > Make a backup before every update.
 
+![Overview with income, expenses, balance and recent transactions](docs/images/overview.webp)
+
+<p>
+  <img src="docs/images/spending.webp" width="49%" alt="Spending by category">
+  <img src="docs/images/investments.webp" width="49%" alt="Investments by instrument">
+</p>
+
+<p align="center">
+  <img src="docs/images/phone-overview.webp" width="30%" alt="Overview on a phone">
+  <img src="docs/images/phone-transactions.webp" width="30%" alt="Transactions on a phone">
+  <img src="docs/images/phone-add.webp" width="30%" alt="Adding a transaction on a phone">
+</p>
+
+The data in the screenshots is made up.
+
 ## Features
 
 - Monthly and yearly overview, income and expense charts, net worth over time
