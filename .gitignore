@@ -1,0 +1,24 @@
+# Your settings and data
+.env
+.env.*
+!.env.example
+backups/*
+!backups/.gitkeep
+bank-documents/*
+!bank-documents/.gitkeep
+backend/data/
+*.sql.gz
+
+# Build output
+node_modules/
+frontend/dist/
+backend/bin/
+*.exe
+*.tsbuildinfo
+*.log
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

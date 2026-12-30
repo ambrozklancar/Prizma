@@ -1,0 +1,57 @@
+{
+	admin off
+	# Port 80 is reachable only inside the Docker network, where cloudflared
+	# connects. Its headers carry the real visitor address and protocol.
+	servers :80 {
+		trusted_proxies static private_ranges
+		client_ip_headers Cf-Connecting-Ip
+	}
+}
+
+(app) {
+	encode zstd gzip
+	log {
+		output stdout
+		format console
+	}
+	header {
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		Permissions-Policy "camera=(), geolocation=(), microphone=(), payment=()"
+		Referrer-Policy "same-origin"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		-Server
+	}
+	handle /api/* {
+		reverse_proxy {$BACKEND:backend:8080} {
+			header_up X-Real-IP {client_ip}
+		}
+	}
+	# File names in /assets contain a hash of the content, so they never change.
+	handle /assets/* {
+		root {$WEB_ROOT:/srv}
+		@found file
+		header @found Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+	handle {
+		root {$WEB_ROOT:/srv}
+		header Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+# Public address through Cloudflare Tunnel.
+:80 {
+	@http header X-Forwarded-Proto http
+	redir @http https://{host}{uri} 308
+	@https header X-Forwarded-Proto https
+	header @https Strict-Transport-Security "max-age=31536000"
+	import app
+}
+
+# Home network over plain HTTP. Forwarded headers from clients are ignored.
+:8088 {
+	import app
+}
